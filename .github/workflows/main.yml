@@ -1,0 +1,31 @@
+name: Build keybind editor
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build
+        run: pyinstaller --onefile --windowed --name keybind-editor keybind_editor.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keybind-editor-${{ matrix.os }}
+          path: dist/*
