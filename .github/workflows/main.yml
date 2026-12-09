@@ -15,15 +15,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Windows / macOS: official Python
       - uses: actions/setup-python@v5
+        if: runner.os != 'Linux'
         with:
           python-version: "3.12"
 
-      - name: Install PyInstaller
-        run: pip install pyinstaller
+      - name: Build (Windows / macOS)
+        if: runner.os != 'Linux'
+        run: |
+          pip install pyinstaller
+          pyinstaller --onefile --windowed --name keybind-editor keybind_editor.py
 
-      - name: Build
-        run: pyinstaller --onefile --windowed --name keybind-editor keybind_editor.py
+      # Linux: distro Python, built for baseline x86-64 CPUs (avoids "illegal instruction")
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-venv
+          /usr/bin/python3 -m venv venv
+          . venv/bin/activate
+          pip install pyinstaller
+          pyinstaller --onefile --windowed --name keybind-editor keybind_editor.py
 
       - uses: actions/upload-artifact@v4
         with:
